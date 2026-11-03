@@ -16,6 +16,21 @@ test.afterEach(() => {
   expect(pageErrors).toEqual([])
 })
 
+for (const random of [0, 0.799999, 0.8, 0.999999]) {
+  test(`selects the promotional banner for random value ${random}`, async ({ page }) => {
+    await page.addInitScript(value => { Math.random = () => value }, random)
+    await page.goto('/')
+    const promoLink = page.locator('#promo-link')
+    if (random < 0.8) {
+      await expect(promoLink).toHaveAttribute('href', 'https://flyemoji.com')
+      await expect(promoLink).toHaveText('Create a reaction survey in your browser!')
+    } else {
+      await expect(promoLink).toHaveAttribute('href', 'https://borderrace.com')
+      await expect(promoLink).toHaveText('Test your USA state geography with borderrace!')
+    }
+  })
+}
+
 test('runs a command, prevents duplicate submissions, advances, and persists progress', async ({ page }) => {
   let release
   const ready = new Promise(resolve => { release = resolve })
